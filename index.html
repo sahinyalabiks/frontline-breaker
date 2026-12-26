@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </style>
 <script>
 // installed copies can be served a cached page: compare with the published version and reload once if behind
-const V='4';(()=>{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(t!==V&&/^\d+$/.test(t)&&!location.search.includes('u='+t))location.replace('index.html?u='+t)}).catch(()=>{})})();
+const V='5';(()=>{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(t!==V&&/^\d+$/.test(t)&&!location.search.includes('u='+t))location.replace('index.html?u='+t)}).catch(()=>{})})();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
@@ -104,6 +104,6 @@ const V='4';(()=>{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>
 document.getElementById('ver').textContent='Version '+V;
 window.addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.style.opacity!=='0')l.textContent='Could not load the game. Check your connection and reload.'},true);
 </script>
-<script type="module" src="game.js?v=4"></script>
+<script type="module" src="game.js?v=5"></script>
 </body>
 </html>
