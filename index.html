@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ov.on{display:flex}
 .ov h1{font-size:clamp(38px,12.5vh,76px);line-height:.9;font-weight:800;letter-spacing:-.01em;max-width:7em;text-wrap:balance}
 .ov p{margin-top:12px;font-size:15px;line-height:1.4;max-width:25em;opacity:.88}
+#ver{align-self:flex-start;background:#8ff0d2;color:#0d1a15;font-size:18px;font-weight:800;padding:4px 12px;margin-bottom:12px}
 .cta{margin-top:18px;align-self:flex-start;background:#ff6a2b;color:#160b04;font-weight:800;font-size:19px;padding:13px 34px;
   clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .cta:active{background:#ffa06b}
@@ -67,7 +68,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </style>
 <script>
 // installed copies can be served a cached page: compare with the published version and reload once if behind
-(()=>{const V='3';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(t!==V&&/^\d+$/.test(t)&&!location.search.includes('u='+t))location.replace('index.html?u='+t)}).catch(()=>{})})();
+const V='4';(()=>{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(t!==V&&/^\d+$/.test(t)&&!location.search.includes('u='+t))location.replace('index.html?u='+t)}).catch(()=>{})})();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
@@ -86,10 +87,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </div>
   <div id="banner"></div>
   <div class="ov" id="menu">
+    <div id="ver"></div>
     <h1>Frontline Breaker</h1>
     <p>Your tank drives itself. Steer the machine gun onto infantry and the cannon onto armor. Both fire when the reticle is on target.</p>
     <button class="cta" id="play">Roll out</button>
-    <div style="position:absolute;right:calc(20px + var(--sr));bottom:calc(12px + var(--sb));font-size:12px;opacity:.7">Version 3</div>
   </div>
   <div class="ov" id="end">
     <h1 id="et"></h1><p id="ep"></p>
@@ -100,8 +101,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div id="load">Loading the front…</div>
 </div>
 <script>
+document.getElementById('ver').textContent='Version '+V;
 window.addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.style.opacity!=='0')l.textContent='Could not load the game. Check your connection and reload.'},true);
 </script>
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=4"></script>
 </body>
 </html>
