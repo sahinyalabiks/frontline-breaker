@@ -65,6 +65,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stats b{display:block;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
 #load{position:absolute;inset:0;background:#1b1a18;display:grid;place-items:center;font-size:15px;transition:opacity .6s;pointer-events:none;text-align:center;padding:20px}
 </style>
+<script>
+// installed copies can be served a cached page: compare with the published version and reload once if behind
+(()=>{const V='3';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(t!==V&&/^\d+$/.test(t)&&!location.search.includes('u='+t))location.replace('index.html?u='+t)}).catch(()=>{})})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
@@ -85,6 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <h1>Frontline Breaker</h1>
     <p>Your tank drives itself. Steer the machine gun onto infantry and the cannon onto armor. Both fire when the reticle is on target.</p>
     <button class="cta" id="play">Roll out</button>
+    <div style="position:absolute;right:calc(20px + var(--sr));bottom:calc(12px + var(--sb));font-size:12px;opacity:.7">Version 3</div>
   </div>
   <div class="ov" id="end">
     <h1 id="et"></h1><p id="ep"></p>
@@ -97,6 +102,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 window.addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.style.opacity!=='0')l.textContent='Could not load the game. Check your connection and reload.'},true);
 </script>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 </body>
 </html>

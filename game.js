@@ -4,7 +4,7 @@ import {FX,Audio2,R} from './fx.js';
 
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),D2R=Math.PI/180;
 /* ================= tuning ================= */
-const CFG={speed:3.7,end:560,hp:1700,
+const CFG={speed:3.7,end:560,hp:2100,
   eye:[0,6.2,11.6],                 // aiming eye relative to the tank
   cannon:{sweep:2,acc:9,pitch:15*D2R,reload:2,shell:300},   // sweep = seconds from full left to full right
   mg:{sweep:2,acc:18,pitch:15*D2R,rate:.082,shell:260,dmg:26},
@@ -155,7 +155,7 @@ function aim(w,kind,dt){
     const ay=Math.atan2(q.x-eye.x,dz)-w.yaw,ap=Math.asin((q.y-eye.y)/L)-w.pitch,an=Math.hypot(ay,ap);
     if(q.t==want){if(an<ns&&q.vis){ns=an;near={q,ay,ap,L}}if(t<Infinity&&q.vis&&an<bs){bs=an;best=q}}else if(t<Infinity&&q.vis)w.wrong=true}
   // friction + light magnetism, only near a valid target
-  let fr=1;if(near){const rad=(kind=='mg'?.03:.045)+near.q.hw/near.L;if(ns<rad*1.6){fr=.55;const mg=(ns<rad?1:.35)*(m>.08?1:.3),sp=(kind=='mg'?.075:.06)*mg*dt,pull=Math.min(1,sp/Math.max(ns,1e-4));w.yaw+=near.ay*pull;w.pitch+=near.ap*pull}}
+  let fr=1;if(near){const rad=(kind=='mg'?.03:.045)+near.q.hw/near.L;if(ns<rad*1.6){fr=.55;const mg=(ns<rad?1:.35)*(m>.08?1:0),sp=(kind=='mg'?.075:.06)*mg*dt,pull=Math.min(1,sp/Math.max(ns,1e-4));w.yaw+=near.ay*pull;w.pitch+=near.ap*pull}}
   w.yaw=clamp(w.yaw+w.vx*vmax*(m>.95?lerp(fr,1,.6):fr)*dt,-maxYaw,maxYaw);w.pitch=clamp(w.pitch-w.vy*c.pitch*fr*dt,CFG.pMin,CFG.pMax);
   w.on=best;dir(w,d);let t=rayWorld(eye,d,150);if(best){t=Math.hypot(best.x-eye.x,best.y-eye.y,best.z-eye.z)-best.hd*.8}
   w.dist=t;w.pt.copy(eye).addScaledVector(d,t);
@@ -247,7 +247,7 @@ function projectiles(dt){
     if(p.k=='rpg'){const o=p.o;p.v=Math.min(46,p.v+dt*60);_V.set(0,1.5,tank.position.z-1.5).sub(o.position);const L=_V.length();_V.divideScalar(L);p.w+=dt*9;const wob=Math.min(1,L/20)*2.4;o.position.addScaledVector(_V,p.v*dt);o.position.x+=Math.sin(p.w)*wob*dt;o.position.y+=Math.cos(p.w*1.3)*wob*dt;o.lookAt(o.position.x-_V.x,o.position.y-_V.y,o.position.z-_V.z);
       p.tt+=dt*75;while(p.tt>1){p.tt--;const f=Math.random()*p.v*dt;fx.p({x:o.position.x-_V.x*(f+.5),y:o.position.y-_V.y*(f+.5),z:o.position.z-_V.z*(f+.5),vx:R(-.5,.5),vy:R(-.2,.6),vz:R(-.5,.5),life:R(.8,1.8),s0:.17,s1:R(.7,1.2),c0:[.86,.83,.78],c1:[.6,.57,.53],a:.5,drag:1})}
       fx.p({x:o.position.x-_V.x*.4,y:o.position.y-_V.y*.4,z:o.position.z-_V.z*.4,life:.05,s0:R(.7,1.1),c0:[1,.6,.25],add:1,f:1});
-      if(L<2.4){scene.remove(o);G.pr.splice(i,1);const q=o.position;fx.explode(q.x,q.y,q.z,.95,{deb:10,col:[0xb79c6e,0x2a2723,0x927b55]});fx.sparks(q.x,q.y,q.z,26,18,0,.5,-.4);snd.play('boom',.9);hurt(280,p.x,p.z,true);continue}
+      if(L<2.4){scene.remove(o);G.pr.splice(i,1);const q=o.position;fx.explode(q.x,q.y,q.z,.95,{deb:10,col:[0xb79c6e,0x2a2723,0x927b55]});fx.sparks(q.x,q.y,q.z,26,18,0,.5,-.4);snd.play('boom',.9);hurt(350,p.x,p.z,true);continue}
     }
     if(p.t>0)continue;G.pr.splice(i,1);const q=p.p,e=p.e;
     if(p.k=='bul'){fx.bulletHit(q.x,q.y,q.z,'flesh');if(Math.random()<.6)fx.bulletHit(q.x+R(-.6,.6),q.y-R(.2,.8),q.z+.4,'dust');if(e.alive){e.hp-=CFG.mg.dmg;snd.play('hit');marker(0);if(e.hp<=0)killSold(e)}}
@@ -310,12 +310,20 @@ function draw2D(){
 /* ================= input ================= */
 const pt=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 function setStick(w,p){const r=54*U()*.95;let x=(p.x-w.bx)/r,y=(p.y-w.by)/r;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}w.sx=x;w.sy=y}
-stage.addEventListener('pointerdown',e=>{if(state!='play'||e.target.closest('button'))return;const p=pt(e),k=p.x>W/2?1:0,w=k?wC:wM;if(w.id!=null)return;w.id=e.pointerId;w.used=true;
-  w.bx=p.x;w.by=p.y;w.sx=w.sy=0;   // base is exactly where the finger lands and never moves
-  try{stage.setPointerCapture(e.pointerId)}catch(_){}});
-stage.addEventListener('pointermove',e=>{for(const w of[wM,wC])if(w.id===e.pointerId)setStick(w,pt(e))});
-const up=e=>{for(const w of[wM,wC])if(w.id===e.pointerId){w.id=null;w.sx=w.sy=0}};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+// A stick exists only while a finger is down. Release hides it and stops the weapon dead.
+const release=w=>{w.id=null;w.sx=w.sy=w.vx=w.vy=0},releaseAll=()=>{release(wM);release(wC)};
+function press(id,p){const w=p.x>W/2?wC:wM;release(w);w.id=id;w.used=true;w.bx=p.x;w.by=p.y}   // a new tap always wins, centred on the finger
+// touch: every event carries the full list of fingers still down, so a missed "end" can never leave a stick behind
+const sync=e=>{for(const w of[wM,wC])if(w.id!=null&&w.id!=='mouse'&&![...e.touches].some(t=>t.identifier===w.id))release(w)};
+addEventListener('touchstart',e=>{sync(e);if(state!='play'||e.target.closest?.('button'))return;e.preventDefault();for(const t of e.changedTouches)press(t.identifier,pt(t))},{passive:false});
+addEventListener('touchmove',e=>{e.preventDefault();sync(e);for(const t of e.changedTouches)for(const w of[wM,wC])if(w.id===t.identifier)setStick(w,pt(t))},{passive:false});
+for(const n of['touchend','touchcancel'])addEventListener(n,sync);
+// mouse (desktop)
+addEventListener('mousedown',e=>{if(state=='play'&&!e.target.closest?.('button'))press('mouse',pt(e))});
+addEventListener('mousemove',e=>{for(const w of[wM,wC])if(w.id==='mouse'){if(e.buttons)setStick(w,pt(e));else release(w)}});
+addEventListener('mouseup',()=>{for(const w of[wM,wC])if(w.id==='mouse')release(w)});
+for(const n of['blur','pagehide','resize'])addEventListener(n,releaseAll);document.addEventListener('visibilitychange',releaseAll);
+addEventListener('contextmenu',e=>e.preventDefault());
 const keys={};const KS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'];
 addEventListener('keydown',e=>{if(KS.includes(e.code)){keys[e.code]=1;e.preventDefault()}});addEventListener('keyup',e=>{if(KS.includes(e.code)){keys[e.code]=0;const w=e.code[0]=='K'?wM:wC;if(w.id==null)w.sx=w.sy=0}});
 function keyb(){for(const [w,a]of[[wM,KS.slice(0,4)],[wC,KS.slice(4)]]){if(w.id!=null)continue;const x=(keys[a[3]]||0)-(keys[a[1]]||0),y=(keys[a[2]]||0)-(keys[a[0]]||0);if(x||y){const m=Math.hypot(x,y);w.sx=x/m;w.sy=y/m}else if(a.some(k=>keys[k]===0)){w.sx=w.sy=0}}}
@@ -333,7 +341,7 @@ function step(raw){
   const pz=tank.position.z;
   if(state=='play'){
     introT=Math.min(1,introT+raw/1.6);const last=G.d>=CFG.end;G.v=damp(G.v,last?0:CFG.speed,1.1,dt);G.d+=G.v*dt;tank.position.z=-G.d;keyb();
-    const sec=Math.min(2,Math.floor(G.d/CFG.end*3));if(sec>G.sector){G.sector=sec;const h=Math.min(CFG.hp-G.hp,850);G.hp+=h;hud();banner('Sector '+(sec+1)+', armor repaired',false,2.2);snd.play('good')}
+    const sec=Math.min(2,Math.floor(G.d/CFG.end*3));if(sec>G.sector){G.sector=sec;const h=Math.min(CFG.hp-G.hp,1050);G.hp+=h;hud();banner('Sector '+(sec+1)+', armor repaired',false,2.2);snd.play('good')}
     if(last&&!G.q.length&&!G.en.some(e=>e.alive&&(e.t=='tank'||e.rpg))){G.wrap+=raw;if(G.wrap>2.6)finish(true)}
     if(last&&!G.lastB){G.lastB=1;banner('Clear the roadblock',true,2.4)}
   }else if(state=='menu'||state=='over'||state=='won')G.v=damp(G.v,0,2,dt);
