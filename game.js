@@ -4,10 +4,10 @@ import {FX,Audio2,R} from './fx.js';
 
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),D2R=Math.PI/180;
 /* ================= tuning ================= */
-const CFG={speed:3.7,end:560,hp:1300,
+const CFG={speed:3.7,end:560,hp:1700,
   eye:[0,6.2,11.6],                 // aiming eye relative to the tank
   cannon:{sweep:2,acc:9,pitch:15*D2R,reload:2,shell:300},   // sweep = seconds from full left to full right
-  mg:{sweep:1,acc:18,pitch:30*D2R,rate:.082,shell:260,dmg:26},
+  mg:{sweep:2,acc:18,pitch:15*D2R,rate:.082,shell:260,dmg:26},
   pMin:-17*D2R,pMax:7*D2R};
 const FOG={hex:0xb7a489,near:18,far:102};FOG.rgb=[(FOG.hex>>16&255)/255,(FOG.hex>>8&255)/255,(FOG.hex&255)/255];
 
@@ -229,7 +229,7 @@ function enemies(dt){
       if(!act){e.ch=Math.max(0,e.ch-dt*.5);continue}
       if(e.rpg){if(far>64)continue;if(e.cd>0&&e.seen){e.cd-=dt;continue}
         if(!e.seen){e.seen=true;e.ch=0;banner('RPG at '+clock(e.x,e.z)+' o’clock',true,2);snd.play('warn');vib(60)}
-        const o=e.ch;e.ch+=dt/3.6;const f=e.ch<.5?4:e.ch<.8?8:14;if(Math.floor(o*3.6*f)!=Math.floor(e.ch*3.6*f))snd.play('lock');
+        const o=e.ch;e.ch+=dt/4.4;const f=e.ch<.5?4:e.ch<.8?8:14;if(Math.floor(o*4.4*f)!=Math.floor(e.ch*4.4*f))snd.play('lock');
         if(e.ch>=1){e.ch=0;e.cd=3.2;e.kick=1;fireRPG(e)}}
       else if(far<74){e.cd-=dt;if(e.cd<=0){if(e.burst<=0)e.burst=3+(Math.random()*3|0);e.burst--;e.kick=1;e.cd=e.burst?.115:R(1,2.4);rifle(e)}}}}
 }
@@ -247,7 +247,7 @@ function projectiles(dt){
     if(p.k=='rpg'){const o=p.o;p.v=Math.min(46,p.v+dt*60);_V.set(0,1.5,tank.position.z-1.5).sub(o.position);const L=_V.length();_V.divideScalar(L);p.w+=dt*9;const wob=Math.min(1,L/20)*2.4;o.position.addScaledVector(_V,p.v*dt);o.position.x+=Math.sin(p.w)*wob*dt;o.position.y+=Math.cos(p.w*1.3)*wob*dt;o.lookAt(o.position.x-_V.x,o.position.y-_V.y,o.position.z-_V.z);
       p.tt+=dt*75;while(p.tt>1){p.tt--;const f=Math.random()*p.v*dt;fx.p({x:o.position.x-_V.x*(f+.5),y:o.position.y-_V.y*(f+.5),z:o.position.z-_V.z*(f+.5),vx:R(-.5,.5),vy:R(-.2,.6),vz:R(-.5,.5),life:R(.8,1.8),s0:.17,s1:R(.7,1.2),c0:[.86,.83,.78],c1:[.6,.57,.53],a:.5,drag:1})}
       fx.p({x:o.position.x-_V.x*.4,y:o.position.y-_V.y*.4,z:o.position.z-_V.z*.4,life:.05,s0:R(.7,1.1),c0:[1,.6,.25],add:1,f:1});
-      if(L<2.4){scene.remove(o);G.pr.splice(i,1);const q=o.position;fx.explode(q.x,q.y,q.z,.95,{deb:10,col:[0xb79c6e,0x2a2723,0x927b55]});fx.sparks(q.x,q.y,q.z,26,18,0,.5,-.4);snd.play('boom',.9);hurt(220,p.x,p.z,true);continue}
+      if(L<2.4){scene.remove(o);G.pr.splice(i,1);const q=o.position;fx.explode(q.x,q.y,q.z,.95,{deb:10,col:[0xb79c6e,0x2a2723,0x927b55]});fx.sparks(q.x,q.y,q.z,26,18,0,.5,-.4);snd.play('boom',.9);hurt(280,p.x,p.z,true);continue}
     }
     if(p.t>0)continue;G.pr.splice(i,1);const q=p.p,e=p.e;
     if(p.k=='bul'){fx.bulletHit(q.x,q.y,q.z,'flesh');if(Math.random()<.6)fx.bulletHit(q.x+R(-.6,.6),q.y-R(.2,.8),q.z+.4,'dust');if(e.alive){e.hp-=CFG.mg.dmg;snd.play('hit');marker(0);if(e.hp<=0)killSold(e)}}
@@ -296,21 +296,23 @@ function draw2D(){
   for(const d of G.dirs){const r=Math.min(W,H)*.36,a=d.a-Math.PI/2;hx.globalAlpha=d.t/d.m*(d.big?1:.45);hx.strokeStyle=RD;hx.lineWidth=(d.big?9:4)*u;hx.beginPath();hx.arc(W/2,H/2,r,a-(d.big?.3:.1),a+(d.big?.3:.1));hx.stroke()}hx.globalAlpha=1;
   for(const p of G.pop){const q=proj(p.x,p.y+p.t*1.3,p.z);if(q.b)continue;hx.globalAlpha=clamp((1.25-p.t)*2.5,0,1);const s=(p.big?17:13)*u*(1+Math.max(0,.14-p.t)*4);txt(p.s,q.x,q.y-10*u,s,p.big?'#ffe0a6':'#fff')}hx.globalAlpha=1;
   // sticks
-  for(const [w,k,c,n]of[[wM,0,CY,'Machine gun'],[wC,1,OR,'Cannon']]){const h=w.id==null?stickHome(k):{x:w.bx,y:w.by},r=54*u,act=w.id!=null||w.sx||w.sy;hx.globalAlpha=act?.95:.62;hx.fillStyle='rgba(12,10,8,.36)';hx.beginPath();hx.arc(h.x,h.y,r,0,7);hx.fill();hx.strokeStyle=c;hx.lineWidth=1.6*u;hx.stroke();
+  for(const [w,k,c,n]of[[wM,0,CY,'Machine gun'],[wC,1,OR,'Cannon']]){if(w.id==null){if(!w.used&&G.hint>0){const q=stickHome(k);hx.globalAlpha=Math.min(1,G.hint);txt(n,q.x,q.y-6*u,18*u,c);txt(k?'Hold and drag to aim at tanks':'Hold and drag to aim at infantry',q.x,q.y+11*u,12*u,'#fff','center',600);hx.globalAlpha=1}continue}
+    const h={x:w.bx,y:w.by},r=54*u,act=true;hx.globalAlpha=.95;hx.fillStyle='rgba(12,10,8,.36)';hx.beginPath();hx.arc(h.x,h.y,r,0,7);hx.fill();hx.strokeStyle=c;hx.lineWidth=1.6*u;hx.stroke();
     for(let i=0;i<4;i++){const a=i*Math.PI/2;hx.fillStyle=c;hx.beginPath();const x=h.x+Math.cos(a)*(r-9*u),y=h.y+Math.sin(a)*(r-9*u),q=4.5*u;hx.moveTo(x+Math.cos(a)*q,y+Math.sin(a)*q);hx.lineTo(x+Math.cos(a+2.3)*q,y+Math.sin(a+2.3)*q);hx.lineTo(x+Math.cos(a-2.3)*q,y+Math.sin(a-2.3)*q);hx.fill()}
     if(k&&G.reload>0){hx.strokeStyle='#fff';hx.lineWidth=4*u;hx.beginPath();hx.arc(h.x,h.y,r,-Math.PI/2,-Math.PI/2+(1-G.reload/CFG.cannon.reload)*6.283);hx.stroke()}
     // finger position is a thin ring, the solid knob is the weapon's real turn rate catching up
     const R1=r*.62;if(act){hx.strokeStyle='rgba(255,255,255,.55)';hx.lineWidth=1.5*u;hx.beginPath();hx.arc(h.x+w.sx*R1,h.y+w.sy*R1,23*u,0,7);hx.stroke()}
     hx.fillStyle=w.on?RD:c;hx.beginPath();hx.arc(h.x+w.vx*R1,h.y+w.vy*R1,20*u,0,7);hx.fill();
     hx.strokeStyle='#17120d';hx.lineWidth=2.4*u;const kx=h.x+w.vx*R1,ky=h.y+w.vy*R1;if(k){hx.beginPath();hx.arc(kx,ky,7*u,0,7);hx.stroke();line(kx,ky-11*u,kx,ky-4*u);line(kx-11*u,ky,kx-4*u,ky);line(kx+4*u,ky,kx+11*u,ky)}else for(const o of[-5,0,5])line(kx+o*u,ky-7*u,kx+o*u,ky+7*u);
-    hx.globalAlpha=1;if(G.hint>0){hx.globalAlpha=Math.min(1,G.hint);txt(n,h.x,h.y-r-22*u,16*u,c);txt(k?'hits tanks':'hits infantry',h.x,h.y-r-8*u,12*u,'#fff','center',600);hx.globalAlpha=1}}
+    hx.globalAlpha=1}
 }
 
 /* ================= input ================= */
 const pt=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
-function setStick(w,p){const r=54*U()*.95;let x=(p.x-w.bx)/r,y=(p.y-w.by)/r;const m=Math.hypot(x,y);if(m>1){const o=(m-1)*r;w.bx+=x/m*o*.5;w.by+=y/m*o*.5;x/=m;y/=m}w.sx=x;w.sy=y}
-stage.addEventListener('pointerdown',e=>{if(state!='play'||e.target.closest('button'))return;const p=pt(e),k=p.x>W/2?1:0,w=k?wC:wM;if(w.id!=null)return;w.id=e.pointerId;const h=stickHome(k),r=54*U();
-  if(Math.hypot(p.x-h.x,p.y-h.y)<r*1.25){w.bx=h.x;w.by=h.y}else{w.bx=p.x;w.by=clamp(p.y,r*.5,H-r*.6)}setStick(w,p);try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+function setStick(w,p){const r=54*U()*.95;let x=(p.x-w.bx)/r,y=(p.y-w.by)/r;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}w.sx=x;w.sy=y}
+stage.addEventListener('pointerdown',e=>{if(state!='play'||e.target.closest('button'))return;const p=pt(e),k=p.x>W/2?1:0,w=k?wC:wM;if(w.id!=null)return;w.id=e.pointerId;w.used=true;
+  w.bx=p.x;w.by=p.y;w.sx=w.sy=0;   // base is exactly where the finger lands and never moves
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{for(const w of[wM,wC])if(w.id===e.pointerId)setStick(w,pt(e))});
 const up=e=>{for(const w of[wM,wC])if(w.id===e.pointerId){w.id=null;w.sx=w.sy=0}};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -331,7 +333,7 @@ function step(raw){
   const pz=tank.position.z;
   if(state=='play'){
     introT=Math.min(1,introT+raw/1.6);const last=G.d>=CFG.end;G.v=damp(G.v,last?0:CFG.speed,1.1,dt);G.d+=G.v*dt;tank.position.z=-G.d;keyb();
-    const sec=Math.min(2,Math.floor(G.d/CFG.end*3));if(sec>G.sector){G.sector=sec;const h=Math.min(CFG.hp-G.hp,600);G.hp+=h;hud();banner('Sector '+(sec+1)+', armor repaired',false,2.2);snd.play('good')}
+    const sec=Math.min(2,Math.floor(G.d/CFG.end*3));if(sec>G.sector){G.sector=sec;const h=Math.min(CFG.hp-G.hp,850);G.hp+=h;hud();banner('Sector '+(sec+1)+', armor repaired',false,2.2);snd.play('good')}
     if(last&&!G.q.length&&!G.en.some(e=>e.alive&&(e.t=='tank'||e.rpg))){G.wrap+=raw;if(G.wrap>2.6)finish(true)}
     if(last&&!G.lastB){G.lastB=1;banner('Clear the roadblock',true,2.4)}
   }else if(state=='menu'||state=='over'||state=='won')G.v=damp(G.v,0,2,dt);
