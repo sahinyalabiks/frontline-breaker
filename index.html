@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frontline Breaker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a18">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#1b1a18;overscroll-behavior:none;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#f1ece0}
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;touch-action:none;
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#stage.rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud2d{pointer-events:none}
+.fx{position:absolute;inset:0;pointer-events:none}
+#vig{background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(18,12,6,.55) 100%)}
+#hurt{opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 38%,rgba(210,26,8,.8) 100%)}
+#flash{opacity:0;background:#ffe9c4}
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;
+  padding:calc(12px + var(--st)) calc(18px + var(--sr)) 0 calc(18px + var(--sl))}
+#hud.on{opacity:1}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.lbl{font-size:11px;letter-spacing:.06em;font-weight:600;opacity:.8;text-shadow:0 1px 3px #0009}
+#hpw{width:min(25vw,210px)}
+#hpb{height:9px;background:#0b0a09a8;margin-top:4px;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+#hpb i{position:absolute;inset:0;transform-origin:0 50%}
+#hpl{background:#ff4a26;transition:transform .7s .25s}
+#hpf{background:#e9e2cf}
+#hpw.low #hpf{background:#ff5a34}
+#prw{width:min(34vw,300px);text-align:center}
+#prb{height:3px;background:#0b0a0999;margin-top:9px;position:relative}
+#prb i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e9e2cf}
+#prb b{position:absolute;top:-3px;width:2px;height:9px;background:#e9e2cf99}
+#scw{width:min(25vw,210px);display:flex;justify-content:flex-end;gap:12px;align-items:flex-start}
+#score{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000a}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.ib{pointer-events:auto;width:34px;height:34px;background:#0b0a0980;display:grid;place-items:center;border-radius:4px}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#banner{position:absolute;left:50%;top:calc(46px + var(--st));transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;
+  font-size:16px;font-weight:700;letter-spacing:.03em;padding:4px 16px;background:#0b0a09a6}
+#banner.warn{background:#c9230ce0;color:#fff}
+#banner.on{opacity:1}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;
+  padding:0 calc(34px + var(--sr)) calc(28px + var(--sb)) calc(34px + var(--sl));
+  background:linear-gradient(90deg,rgba(14,12,10,.86) 0%,rgba(14,12,10,.45) 42%,transparent 68%)}
+.ov.on{display:flex}
+.ov h1{font-size:clamp(38px,12.5vh,76px);line-height:.9;font-weight:800;letter-spacing:-.01em;max-width:7em;text-wrap:balance}
+.ov p{margin-top:12px;font-size:15px;line-height:1.4;max-width:25em;opacity:.88}
+.cta{margin-top:18px;align-self:flex-start;background:#ff6a2b;color:#160b04;font-weight:800;font-size:19px;padding:13px 34px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.cta:active{background:#ffa06b}
+.cta:focus-visible,.ib:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stats{display:flex;gap:26px;margin-top:14px}
+.stats div{font-size:12px;opacity:.95}
+.stats b{display:block;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+#load{position:absolute;inset:0;background:#1b1a18;display:grid;place-items:center;font-size:15px;transition:opacity .6s;pointer-events:none;text-align:center;padding:20px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="vig" class="fx"></div><div id="hurt" class="fx"></div><div id="flash" class="fx"></div>
+  <canvas id="hud2d"></canvas>
+  <div id="hud">
+    <div class="row">
+      <div id="hpw"><div class="lbl" id="hpt">Armor 100%</div><div id="hpb"><i id="hpl"></i><i id="hpf"></i></div></div>
+      <div id="prw"><div class="lbl" id="prt">Sector 1</div><div id="prb"><i id="prf"></i><b style="left:33.3%"></b><b style="left:66.6%"></b></div></div>
+      <div id="scw"><div id="score">0</div>
+        <button class="ib" id="mute" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mw" d="M17 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+    </div>
+  </div>
+  <div id="banner"></div>
+  <div class="ov" id="menu">
+    <h1>Frontline Breaker</h1>
+    <p>Your tank drives itself. Steer the machine gun onto infantry and the cannon onto armor. Both fire when the reticle is on target.</p>
+    <button class="cta" id="play">Roll out</button>
+  </div>
+  <div class="ov" id="end">
+    <h1 id="et"></h1><p id="ep"></p>
+    <div class="stats"><div><b id="e1"></b>score</div><div><b id="e2"></b>tanks</div><div><b id="e3"></b>infantry</div><div><b id="e4"></b>advanced</div></div>
+    <button class="cta" id="again">Go again</button>
+  </div>
+  <button class="ib" id="fs" aria-label="Toggle fullscreen" style="position:absolute;right:calc(18px + var(--sr));top:calc(12px + var(--st))"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div id="load">Loading the front…</div>
+</div>
+<script>
+window.addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.style.opacity!=='0')l.textContent='Could not load the game. Check your connection and reload.'},true);
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
